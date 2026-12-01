@@ -249,6 +249,7 @@ private fun KidsWorldApp() {
         Surface(Modifier.fillMaxSize(), color = Sky) {
             when {
     section == "About" -> AboutScreen(language) { section = "" }
+    section == "Ask Assistant" -> AskAssistantScreen(language) { section = "" }
     section == "Dictionary" -> DictionaryScreen(language) { section = "" }
     section == "Story Time" -> StoryTimeScreen(language) { section = "" }
     section == "Speak & Pronounce" -> SpeakScreen(language) { section = "" }
