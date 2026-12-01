@@ -356,6 +356,7 @@ private fun KidsWorldApp() {
                                 )
                                 Spacer(Modifier.height(8.dp))
                  listOf(
+    "🤖  Ask Kids World TV" to "Ask Assistant",
     "📖  My Dictionary" to "Dictionary",
     "🎬  Story Time" to "Story Time",
     "🗣️  Speak & Pronounce" to "Speak & Pronounce",
