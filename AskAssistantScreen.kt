@@ -303,54 +303,33 @@ fun AskAssistantScreen(
                         Text(answer, fontSize = 17.sp)
 
                         Button(
-                            onClick = {
-                                if (ttsReady) {
-                                    val locale = if (language == "IsiZulu")
-                                        Locale("zu", "ZA") else Locale.US
-                                    val result = tts.setLanguage(locale)
-
-                                    if (result != TextToSpeech.LANG_MISSING_DATA &&
-                                        result != TextToSpeech.LANG_NOT_SUPPORTED
-                                    ) {
-                                        tts.speak(
-                                            answer,
-                                            TextToSpeech.QUEUE_FLUSH,
-                                            null,
-                                            "kids_answer"
-                                        )
-                                    } else {
-                                        message = "This voice is not installed on your phone."
-                                    }
-                                } else {
-                                    message = "Voice is still loading. Try again."
-                                }
-                            }
-                        ) {
-                            Text("🔊 Listen to answer")
-                        }
-
-                        OutlinedButton(onClick = {
-                            tts.stop()
-                            question = ""
-                            answer = ""
-                            message = ""
-                        }) {
-                            Text(if (language == "IsiZulu") "Buza futhi" else "Ask another question")
-                        }
-                    }
-                }
+                          
+onClick = {
+    if (ContextCompat.checkSelfPermission(
+            context, Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+    ) {
+        try {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                )
+                putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE,
+                    if (language == "IsiZulu") "zu-ZA" else "en-US"
+                )
+                putExtra(
+                    RecognizerIntent.EXTRA_PROMPT,
+                    "Ask your question"
+                )
             }
+            speechLauncher.launch(intent)
+        } catch (_: Exception) {
+            message = "Voice recognition is unavailable."
         }
-
-        item {
-            Text(
-                if (language == "IsiZulu")
-                    "Imodi engaxhunyiwe ku-inthanethi: izimpendulo ezitholakala kulabhulali kuphela. Cela usizo lomzali uma ungatholi impendulo."
-                else
-                    "Offline learning mode: answers come from the built-in library. Ask a parent or teacher for help if an answer is missing.",
-                fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+    } else {
+        permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
-}
+},
+  
