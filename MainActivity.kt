@@ -2072,5 +2072,157 @@ private fun AboutScreen(language: String, onBack: () -> Unit) {
             }
         }
     }
+
 }
+
+@Composable
+fun AskAssistantScreen(language: String) {
+    var question by remember { mutableStateOf("") }
+    var response by remember { mutableStateOf("") }
+
+    val context = LocalContext.current
+
+    val speechLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val spokenText = result.data
+                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+
+            if (!spokenText.isNullOrBlank()) {
+                question = spokenText
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFEAF7FF))
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "🌟 Ask Kids World TV",
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF17324D)
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+            text = if (language == "IsiZulu")
+                "Buza imibuzo. Masifunde ndawonye!"
+            else
+                "Ask questions. Let's learn together!",
+            fontSize = 18.sp,
+            color = Color(0xFF17324D)
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Text(
+            text = if (language == "IsiZulu")
+                "Ngingakusiza ngezibalo, isayensi, ukufunda nezilimi."
+            else
+                "I can help you learn Maths, Science, Reading and Languages.",
+            fontSize = 16.sp,
+            color = Color(0xFF17324D)
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        OutlinedTextField(
+            value = question,
+            onValueChange = { question = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text(
+                    if (language == "IsiZulu")
+                        "Bhala umbuzo wakho"
+                    else
+                        "Type your question"
+                )
+            },
+            minLines = 3
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = {
+                try {
+                    val intent = Intent(
+                        RecognizerIntent.ACTION_RECOGNIZE_SPEECH
+                    ).apply {
+                        putExtra(
+                            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                        )
+                        putExtra(
+                            RecognizerIntent.EXTRA_LANGUAGE,
+                            if (language == "IsiZulu") "zu-ZA" else "en-ZA"
+                        )
+                    }
+                    speechLauncher.launch(intent)
+                } catch (e: Exception) {
+                    response = "Voice recognition is not available on this device."
+                }
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF39BFA7)
+            )
+        ) {
+            Text("🎤 Speak your question")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = {
+                response = if (question.isBlank()) {
+                    if (language == "IsiZulu")
+                        "Sicela ubhale umbuzo kuqala."
+                    else
+                        "Please type or speak a question first."
+                } else {
+                    if (language == "IsiZulu")
+                        "Siyabonga ngombuzo wakho! Umsizi we-AI usalungiselelwa. Sizokwazi ukuphendula uma uxhumano lwe-AI selufakiwe."
+                    else
+                        "Thank you for your question! The AI learning assistant is still being connected. Answers will be available once that connection is implemented."
+                }
+            },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFFF8066)
+            )
+        ) {
+            Text(
+                if (language == "IsiZulu") "Thumela umbuzo"
+                else "Submit question"
+            )
+        }
+
+        if (response.isNotBlank()) {
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
+            ) {
+                Text(
+                    text = response,
+                    modifier = Modifier.padding(16.dp),
+                    fontSize = 16.sp,
+                    color = Color(0xFF17324D)
+                )
+            }
+        }
+    }
+}
+
 com.kidsworldtv.app
