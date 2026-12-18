@@ -2078,7 +2078,7 @@ private fun AboutScreen(language: String, onBack: () -> Unit) {
 }
 
 @Composable
-fun AskAssistantScreen(language: String) {
+fun AskAssistantScreen(language: String, onBack: () -> Unit) {
     var question by remember { mutableStateOf("") }
     var response by remember { mutableStateOf("") }
 
@@ -2097,7 +2097,13 @@ fun AskAssistantScreen(language: String) {
             }
         }
     }
-
+TextButton(
+    onClick = onBack,
+    modifier = Modifier.align(Alignment.Start)
+) {
+    Text("← Back", color = Navy)
+}
+    
     Column(
         modifier = Modifier
             .fillMaxSize()
